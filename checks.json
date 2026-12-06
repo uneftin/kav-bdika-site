@@ -1,0 +1,70 @@
+{
+  "revision": 1,
+  "checks": [
+    {
+      "id": "nyse-arca-overnight-trading",
+      "topic": "כלכלה",
+      "region": "ארצות הברית",
+      "title": "איזו בורסה בניו יורק עוברת למסחר של 23 שעות?",
+      "quote": "בורסת ניו יורק – NYSE וכן נאסד\"ק ובורסות אמריקניות נוספות ירחיבו את שעות הפעילות ויאפשרו מסחר במניות במשך 23 שעות ביממה",
+      "status": "context",
+      "conclusion": "קבוצת NYSE הודיעה על הרחבת המסחר ל־23 שעות בזירת NYSE Arca. הבורסה הראשית בניו יורק ממשיכה לפעול בשעותיה הקיימות.",
+      "originals": [
+        {
+          "outlet": "עכשיו 14",
+          "title": "משקיעים בוול סטריט? הלילה יתחיל השינוי ההיסטורי בשעות המסחר",
+          "url": "https://www.c14.co.il/article/1828363",
+          "published": "2026-12-06T19:20:01+02:00"
+        }
+      ],
+      "explanation": [
+        {
+          "text": "לפי תזכיר NYSE Arca, מסחר הלילה בזירה תוכנן להיפתח ביום ראשון, 6 בדצמבר, בשעה 21:00 לפי שעון ניו יורק. בזמן הבדיקה זו עוד הייתה שעת פתיחה מתוכננת.",
+          "sources": [
+            "memo"
+          ]
+        },
+        {
+          "text": "מניה יכולה להיות רשומה בבורסה אחת ולהיסחר בבורסה אחרת. במסמך השאלות והתשובות מסבירה NYSE שמניות הרשומות בבורסה הראשית זכאיות להיסחר בלילה ב־Arca. הבורסה הראשית עצמה שומרת על שעות המסחר שלה.",
+          "sources": [
+            "faq"
+          ]
+        },
+        {
+          "text": "נאסד״ק הודיעה בנפרד שגם היא תרחיב את המסחר במניות בארצות הברית ל־23 שעות ביממה. ההודעה תומכת בחלק בדיווח שמתייחס לנאסד״ק.",
+          "sources": [
+            "nasdaq"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "memo",
+          "title": "תזכיר הרחבת המסחר RM-26-08, עמ׳ 3",
+          "publisher": "NYSE Arca",
+          "url": "https://www.nyse.com/publicdocs/nyse/markets/nyse-arca/rule-interpretations/2026/Extended_Hours_Trading_%28Arca_Equities%29_%2811.10.2026%29.pdf"
+        },
+        {
+          "id": "faq",
+          "title": "שאלות ותשובות לחברי הבורסה, גרסה 5, עמ׳ 1",
+          "publisher": "NYSE",
+          "url": "https://www.nyse.com/publicdocs/nyse/NYSE_Extended_Hours_Trading_FAQ.pdf"
+        },
+        {
+          "id": "nasdaq",
+          "title": "ההכרזה על הרחבת המסחר במניות בארצות הברית",
+          "publisher": "Nasdaq",
+          "url": "https://www.nasdaq.com/newsroom/nasdaq-explains-what-is-23-5-trading"
+        }
+      ],
+      "checkedAt": "2026-12-06T19:53:00+02:00",
+      "corrections": [],
+      "history": [
+        {
+          "date": "2026-12-06T19:53:00+02:00",
+          "text": "בדיקה ראשונה של זהות זירת המסחר בדיווח של עכשיו 14."
+        }
+      ]
+    }
+  ]
+}

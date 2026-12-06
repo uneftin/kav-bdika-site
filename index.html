@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123d32" />
+    <meta
+      name="description"
+      content="בדיקת טענות מהחדשות בישראל, עם ציטוט מהדיווח המקורי, מסקנה ומקורות לעיון."
+    />
+    <title>קו בדיקה | אטלס בדיקות העובדות של ישראל</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23143c30'/%3E%3Cpath d='M8 16l5 5 11-12' fill='none' stroke='%23eeefc8' stroke-width='3'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">דלגו לתוכן</a>
+    <header class="top">
+      <div class="frame top-inner">
+        <a href="#home" class="brand" aria-label="קו בדיקה, דף הבית"
+          ><span class="brand-pin" aria-hidden="true"></span>קו בדיקה</a
+        >
+        <nav aria-label="ניווט ראשי">
+          <a href="#archive" data-nav="home">הבדיקות</a
+          ><a href="#stats" data-nav="stats">נתונים</a
+          ><a href="#method" data-nav="method">שיטת הבדיקה</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="frame" tabindex="-1">
+      <div id="app-status" role="status">טוען בדיקות…</div>
+      <section id="home" hidden>
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="overline hero-label">
+              <i aria-hidden="true"></i> העיתונות הישראלית
+            </div>
+            <h1>
+              אטלס בדיקות<br />העובדות של ישראל<span class="title-period"
+                >.</span
+              >
+            </h1>
+            <p class="intro">
+              מה נאמר בחדשות, מה עולה מהראיות, ומה עדיין נשאר פתוח.
+            </p>
+            <div id="latest"></div>
+          </div>
+          <figure class="atlas" aria-label="מפת התמצאות של ישראל וסביבתה">
+            <div class="atlas-art" aria-hidden="true">
+              <img src="assets/atlas.webp" alt="" width="940" height="740" />
+              <span class="map-edge edge-top" dir="ltr">33° N</span
+              ><span class="map-edge edge-bottom" dir="ltr">30° N</span>
+              <span class="map-north"><b>צ</b><i></i></span>
+              <span class="sea-name">הים התיכון</span>
+              <span class="city" style="--x: 53.5%; --y: 21.3%">חיפה</span>
+              <span class="city" style="--x: 49.3%; --y: 37.6%"
+                >תל אביב־יפו</span
+              >
+              <span class="city east" style="--x: 57.8%; --y: 44.4%"
+                >ירושלים</span
+              >
+              <span class="city east" style="--x: 49.7%; --y: 55.9%"
+                >באר שבע</span
+              >
+              <span class="city east" style="--x: 52.7%; --y: 92.7%">אילת</span>
+              <span class="terrain-name">הנגב</span>
+            </div>
+            <figcaption>
+              <span class="map-key"><i></i> מפת התמצאות</span
+              ><a href="#map-sources">מקורות המפה</a>
+            </figcaption>
+          </figure>
+        </div>
+        <section id="archive" aria-labelledby="archive-title">
+          <div class="section-head">
+            <h2 id="archive-title">ארכיון הבדיקות</h2>
+            <span id="archive-count" aria-live="polite"></span>
+          </div>
+          <div class="filters">
+            <label
+              >נושא<select id="topic-filter">
+                <option value="">כל הנושאים</option>
+              </select></label
+            >
+            <label
+              >מסקנה<select id="status-filter">
+                <option value="">כל המסקנות</option>
+                <option value="error">טעות</option>
+                <option value="context">חסר הקשר</option>
+                <option value="supported">הטענה נתמכת</option>
+                <option value="unclear">אין מספיק ראיות</option>
+              </select></label
+            >
+            <label
+              >תאריך בדיקה<select id="date-filter">
+                <option value="">כל התאריכים</option>
+              </select></label
+            >
+            <button type="button" id="clear-filters" hidden>ניקוי סינון</button>
+          </div>
+          <div id="check-list"></div>
+        </section>
+      </section>
+      <article id="detail" class="reading" hidden></article>
+      <section id="stats" class="reading" hidden></section>
+      <section id="method" class="reading" hidden>
+        <a class="back" href="#home">→ לדף הבית</a>
+        <h1>איך אנחנו בודקים</h1>
+        <p class="lead">
+          קו בדיקה נעזר בבינה מלאכותית לאיתור טענות ולמחקר. כל בדיקה מתחילה
+          בטענה מסוימת שאפשר לאמת, ומסתיימת במסקנה שהקוראים יכולים לבחון בעצמם.
+        </p>
+        <h2>מתחילים בדיווח המקורי</h2>
+        <p>
+          פותחים את הכתבה, את הכותרת או את ההקלטה. משווים את הציטוט להקשרו,
+          מזהים מי אמר אותו ובאיזה מועד, ובודקים אם פורסם תיקון. דעה מיוחסת
+          לדובר שלה. כשיש בה גם טענה עובדתית, בודקים אותה בפני עצמה.
+        </p>
+        <h2>מתחקים אחר המקור</h2>
+        <p>
+          מחפשים את המסמך, הנתון או ההקלטה שעליהם נשענת הטענה. בודקים יחידות
+          מידה, טווח תאריכים והגדרות. דיווחים שנשענים על אותה הודעה מצביעים על
+          מקור משותף. כשיש גרסאות סותרות, בוחנים מה היה ידוע בזמן הפרסום ומה כל
+          ראיה יכולה לבסס.
+        </p>
+        <h2>איך קוראים את המסקנה</h2>
+        <dl class="definitions">
+          <dt>טעות</dt>
+          <dd>ראיה ישירה סותרת את הטענה כפי שנאמרה.</dd>
+          <dt>חסר הקשר</dt>
+          <dd>פרט מהותי שהושמט משנה את משמעות הדברים.</dd>
+          <dt>הטענה נתמכת</dt>
+          <dd>הראיות שנבדקו תומכות בטענה בניסוחה ובהקשרה.</dd>
+          <dt>אין מספיק ראיות</dt>
+          <dd>נותרה שאלה פתוחה. הבדיקה מפרטת איזה מידע חסר.</dd>
+        </dl>
+        <h2>עדכונים ותיקונים</h2>
+        <p>
+          לכל בדיקה כתובת קבועה. כשהמקור מתקן את הדיווח או כשמתקבלת ראיה שמשנה
+          את הבדיקה, השינוי ותאריכו מופיעים בעמוד הבדיקה.
+        </p>
+        <section id="map-sources">
+          <h2>מקורות המפה</h2>
+          <p>
+            קווי החוף והגבולות במפת ההתמצאות מבוססים על
+            <a href="https://www.naturalearthdata.com/">Natural Earth</a>. שכבת
+            התבליט עובדה מתוך
+            <a href="https://registry.opendata.aws/terrain-tiles/"
+              >Mapzen Terrain Tiles</a
+            >, על בסיס נתוני גובה של USGS ו־NOAA.
+            <a
+              href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+              >ייחוס נתוני הגובה</a
+            >.
+          </p>
+        </section>
+      </section>
+      <noscript
+        >יש להפעיל JavaScript כדי לקרוא ולסנן את הבדיקות.
+        <a href="checks.json">פתיחת קובץ הבדיקות</a></noscript
+      >
+    </main>
+    <footer>
+      <div class="frame foot">
+        <a class="foot-brand" href="#home">קו בדיקה</a
+        ><a href="#method">שיטת הבדיקה</a><a href="#archive">ארכיון הבדיקות</a>
+      </div>
+    </footer>
+  </body>
+</html>
