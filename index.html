@@ -105,7 +105,51 @@
         </section>
       </section>
       <article id="detail" class="reading" hidden></article>
-      <section id="stats" class="reading" hidden></section>
+      <section id="stats" class="reading" hidden>
+        <a class="back" href="#home">→ לדף הבית</a>
+        <h1>הבדיקות במספרים</h1>
+        <p class="lead" id="stats-summary"></p>
+        <p><a href="#stats/scanned">חיפוש בכל הפרסומים שנסרקו ↓</a></p>
+        <div class="stats-grid" id="verdict-stats"></div>
+
+        <section aria-labelledby="article-review-title">
+          <h2 id="article-review-title">כמה טעויות נמצאו בכל כתבה?</h2>
+          <p>הספירה מתייחסת לטענות שנבדקו ופורסמו בכל כתבה. אפס טעויות פירושו שבטענות שנבדקו לא נמצאה טעות.</p>
+          <ul class="article-results" id="reviewed-articles"></ul>
+        </section>
+
+        <section id="scanned" aria-labelledby="scan-title">
+          <h2 id="scan-title">הפרסומים שנסרקו</h2>
+          <p>הסריקה איתרה מועמדים לבדיקה. כל שורה מציינת אם פורסמה בדיקת עובדות על הכתבה ואם חולץ ממנה טקסט. כשהאינדקס סיפק רק תאריך עדכון, הוא מסומן בשורה.</p>
+          <details id="scan-catalog">
+            <summary>חיפוש ברשימת הפרסומים</summary>
+            <p id="scan-load-status" role="status"></p>
+            <button id="scan-retry" class="scan-button" type="button" hidden>טעינה מחדש</button>
+            <div id="scan-content" hidden>
+              <div class="scan-filters">
+                <label>חיפוש לפי כותרת או כתובת<input id="scan-query" type="search" autocomplete="off"></label>
+                <label>כלי תקשורת<select id="scan-outlet"><option value="">כל כלי התקשורת</option></select></label>
+                <label>בדיקת עובדות<select id="scan-reviewed">
+                  <option value="">כל הפרסומים</option>
+                  <option value="yes">עם בדיקה שפורסמה</option>
+                  <option value="no">ללא בדיקה שפורסמה</option>
+                </select></label>
+              </div>
+              <p id="scan-results-count" aria-live="polite"></p>
+              <ul class="article-results" id="scan-results"></ul>
+              <nav class="scan-pagination" id="scan-pagination" aria-label="עמודי תוצאות" hidden>
+                <button id="scan-prev" class="scan-button" type="button">הקודם</button>
+                <span id="scan-page"></span>
+                <button id="scan-next" class="scan-button" type="button">הבא</button>
+              </nav>
+            </div>
+          </details>
+        </section>
+
+        <h2>ממצאים לפי כלי תקשורת</h2>
+        <p>טענה שהופיעה בכמה כלי תקשורת נספרת בכל אחד מהם. הטבלה מתארת את הטענות שנבחרו לבדיקה.</p>
+        <div id="outlet-stats"></div>
+      </section>
       <section id="method" class="reading" hidden>
         <a class="back" href="#home">→ לדף הבית</a>
         <h1>איך אנחנו בודקים</h1>

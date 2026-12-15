@@ -24,7 +24,13 @@ const dayKey = new Intl.DateTimeFormat("sv-SE", {
   day: "2-digit",
 });
 const pages = ["home", "detail", "stats", "method"];
+const numbers = new Intl.NumberFormat("he-IL");
+const scanPageSize = 25;
 let checks = [];
+const reviewedArticles = new Map();
+let scanCatalog;
+let scanResults = [];
+let scanPage = 0;
 
 function esc(value) {
   return String(value ?? "").replace(
@@ -217,10 +223,34 @@ function renderDetail(c) {
     updates(c.history, false);
 }
 
+function articleFindings(article) {
+  const counts = { error: 0, context: 0, supported: 0, unclear: 0 };
+  for (const check of article.checks) counts[check.status]++;
+  const labels = {
+    error: counts.error === 1 ? "טעות" : "טעויות",
+    context: "חסר הקשר",
+    supported: "נתמכו",
+    unclear: "אין מספיק ראיות",
+  };
+  const summary = Object.keys(counts)
+    .filter((status) => status === "error" || counts[status])
+    .map((status) => `<span class="pill ${counts[status] ? status : "unclear"}">${counts[status]} ${labels[status]}</span>`)
+    .join("");
+  const links = article.checks.map((check) => `<li>${checkLink(check)}</li>`).join("");
+  return `<div class="article-verdicts">${summary}</div><ul class="article-checks">${links}</ul>`;
+}
+
 function renderStats() {
   const outlets = new Map();
   for (const c of checks) {
-    for (const outlet of new Set(c.originals.map((o) => o.outlet))) {
+    const uniqueOriginals = new Map(c.originals.map((o) => [o.url, o]));
+    for (const [url, original] of uniqueOriginals) {
+      const article = reviewedArticles.get(url) || { ...original, checks: [], errors: 0 };
+      article.checks.push(c);
+      article.errors += Number(c.status === "error");
+      reviewedArticles.set(url, article);
+    }
+    for (const outlet of new Set([...uniqueOriginals.values()].map((o) => o.outlet))) {
       const row = outlets.get(outlet) || {
         total: 0,
         error: 0,
@@ -250,11 +280,109 @@ function renderStats() {
         `<tr><th scope="row">${esc(outlet)}</th><td>${row.total}</td>${labels.map(([key]) => `<td>${row[key]}</td>`).join("")}</tr>`,
     )
     .join("");
-  $("#stats").innerHTML = `<a class="back" href="#home">→ לדף הבית</a>
-    <h1>הבדיקות במספרים</h1><p class="lead">בארכיון ${countLabel(checks.length)}. כל טענה נספרת פעם אחת, גם כשהופיעה בכמה דיווחים.</p>
-    <div class="stats-grid">${tiles}</div><h2>כלי התקשורת במדגם</h2>
-    <p>הטבלה מציגה את המסקנות לגבי הטענות שנבחרו מכל מקור. טענה שהופיעה בשני דיווחים נכללת בשתי השורות. בחירה ממוקדת של טענות מגבילה את היכולת להכליל מהמדגם.</p>
-    ${rows ? `<div class="table-wrap"><table><thead><tr><th scope="col">כלי תקשורת</th><th scope="col">בדיקות</th>${columns}</tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="empty">טרם פורסמו בדיקות.</p>'}`;
+  $("#stats-summary").textContent =
+    `פורסמו ${countLabel(checks.length)} מתוך ${numbers.format(reviewedArticles.size)} כתבות.`;
+  $("#verdict-stats").innerHTML = tiles;
+  $("#outlet-stats").innerHTML = rows
+    ? `<div class="table-wrap"><table><thead><tr><th scope="col">כלי תקשורת</th><th scope="col">בדיקות</th>${columns}</tr></thead><tbody>${rows}</tbody></table></div>`
+    : '<p class="empty">טרם פורסמו בדיקות.</p>';
+
+  $("#reviewed-articles").innerHTML = [...reviewedArticles.values()]
+    .sort((a, b) => b.errors - a.errors || Date.parse(b.published) - Date.parse(a.published))
+    .map((article) => `<li class="article-result">
+        <div><p class="paper-label">${esc(article.outlet)} · ${dateTime(article.published)}</p>
+          <h3>${external(article.url, article.title)}</h3></div>
+        <div>${articleFindings(article)}</div>
+      </li>`)
+    .join("") || '<li class="empty">טרם פורסמו בדיקות.</li>';
+}
+
+function scanSearchText(text) {
+  return text.normalize("NFKC").replace(/\p{M}/gu, "").toLocaleLowerCase("he-IL");
+}
+
+function filterScan() {
+  const query = scanSearchText($("#scan-query").value.trim());
+  const outlet = $("#scan-outlet").value;
+  const status = $("#scan-reviewed").value;
+  scanResults = scanCatalog.filter((article) =>
+    (!outlet || article.outlet === outlet) &&
+    (!status || (status === "yes") === Boolean(article.review)) &&
+    (!query || article.search.includes(query)),
+  );
+  scanPage = 0;
+  renderScanPage();
+}
+
+function renderScanPage() {
+  const start = scanPage * scanPageSize;
+  const page = scanResults.slice(start, start + scanPageSize);
+  const total = numbers.format(scanResults.length);
+  const pages = Math.ceil(scanResults.length / scanPageSize);
+  $("#scan-results-count").innerHTML = scanResults.length
+    ? `פרסומים <bdi dir="ltr">${numbers.format(start + 1)}–${numbers.format(start + page.length)}</bdi> מתוך ${total}`
+    : "אין פרסומים שמתאימים לחיפוש.";
+  $("#scan-pagination").hidden = pages <= 1;
+  $("#scan-prev").disabled = scanPage === 0;
+  $("#scan-next").disabled = scanPage + 1 >= pages;
+  $("#scan-page").textContent = `עמוד ${numbers.format(scanPage + 1)} מתוך ${numbers.format(pages)}`;
+  $("#scan-results").innerHTML = page.map((article) => `<li class="article-result">
+      <div><p class="paper-label">${esc(article.outlet)} · ${dateTime(article.day)}
+        ${article.modifiedOnly ? " · תאריך עדכון באינדקס" : ""}</p>
+        <h3>${external(article.url, article.title || "לפרסום המקורי")}</h3></div>
+      <div><p class="paper-label">${article.readable ? "חולץ טקסט" : "טקסט לא זמין"}</p>
+        ${article.review ? articleFindings(article.review) : '<span class="scan-note">ללא בדיקה שפורסמה</span>'}</div>
+    </li>`).join("");
+}
+
+async function loadScanCatalog() {
+  if (scanCatalog) return;
+  const status = $("#scan-load-status");
+  if (status.getAttribute("aria-busy") === "true") return;
+  $("#scan-retry").hidden = true;
+  status.setAttribute("aria-busy", "true");
+  status.textContent = "טוען את רשימת הפרסומים…";
+  try {
+    const response = await fetch("scanned-articles.json");
+    if (!response.ok) throw new Error("Scan catalog unavailable");
+    const { articles, aliases } = await response.json();
+    scanCatalog = articles.map(([url, outlet, title, day, readable, modifiedOnly]) => ({
+      url, outlet, title, day, readable, modifiedOnly,
+      review: reviewedArticles.get(url) || reviewedArticles.get(aliases[url]),
+      search: scanSearchText(`${title} ${url} ${outlet}`),
+    }));
+    for (const outlet of [...new Set(scanCatalog.map((article) => article.outlet))].sort((a, b) => a.localeCompare(b, "he"))) {
+      $("#scan-outlet").add(new Option(outlet, outlet));
+    }
+    const readable = scanCatalog.filter((article) => article.readable).length;
+    status.textContent = `נסרקו ${numbers.format(scanCatalog.length)} פרסומים. חולץ טקסט מ־${numbers.format(readable)} מהם.`;
+    $("#scan-content").hidden = false;
+    filterScan();
+  } catch {
+    status.textContent = "רשימת הפרסומים לא נטענה.";
+    $("#scan-retry").hidden = false;
+  } finally {
+    status.removeAttribute("aria-busy");
+  }
+}
+
+function startScanCatalog() {
+  const catalog = $("#scan-catalog");
+  catalog.addEventListener("toggle", () => {
+    if (catalog.open) loadScanCatalog();
+  });
+  $("#scan-retry").addEventListener("click", loadScanCatalog);
+  $("#scan-query").addEventListener("input", filterScan);
+  $("#scan-outlet").addEventListener("change", filterScan);
+  $("#scan-reviewed").addEventListener("change", filterScan);
+  $("#scan-pagination").addEventListener("click", (event) => {
+    if (!["scan-prev", "scan-next"].includes(event.target.id)) return;
+    scanPage += event.target.id === "scan-prev" ? -1 : 1;
+    renderScanPage();
+    const results = $("#scan-results-count");
+    results.setAttribute("tabindex", "-1");
+    results.focus();
+  });
 }
 
 function navigate(initial = false) {
@@ -274,10 +402,10 @@ function navigate(initial = false) {
     const c = checks.find((item) => item.id === id);
     renderDetail(c);
     title = c?.title || "הבדיקה לא נמצאה";
-  } else if (hash === "stats") {
+  } else if (hash === "stats" || hash === "stats/scanned") {
     page = "stats";
     title = "הבדיקות במספרים";
-    renderStats();
+    if (hash === "stats/scanned") $("#scan-catalog").open = true;
   } else if (hash === "method" || hash === "map-sources") {
     page = "method";
     title = "שיטת הבדיקה";
@@ -289,11 +417,13 @@ function navigate(initial = false) {
     else a.removeAttribute("aria-current");
   });
   document.title = title + " | קו בדיקה";
-  const target =
-    hash === "archive" || hash === "map-sources" ? $("#" + hash) : $("#main");
+  const target = hash === "stats/scanned"
+    ? $("#scanned")
+    : ["archive", "map-sources"].includes(hash) ? $("#" + hash) : $("#main");
   if (!initial) {
-    target.setAttribute("tabindex", "-1");
-    target.focus({ preventScroll: true });
+    const focusTarget = hash === "stats/scanned" ? $("#scan-title") : target;
+    focusTarget.setAttribute("tabindex", "-1");
+    focusTarget.focus({ preventScroll: true });
   }
   if (target !== $("#main")) target.scrollIntoView();
   else if (!initial) window.scrollTo(0, 0);
@@ -330,6 +460,8 @@ async function start() {
   });
   renderLatest();
   filterChecks();
+  renderStats();
+  startScanCatalog();
   navigate(true);
   $("#app-status").hidden = true;
   document.body.dataset.ready = "true";
