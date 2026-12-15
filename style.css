@@ -586,6 +586,11 @@ main:focus {
   color: var(--soft);
   font-size: 13px;
 }
+.provenance .original-quote {
+  margin: 4px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+}
 .citation {
   font-size: 0.82em;
   margin-inline-start: 5px;

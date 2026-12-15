@@ -174,7 +174,9 @@ function renderDetail(c) {
     dateTime(c.checkedAt, true) +
     " לפי שעון ישראל</p><h2>הטענה שפורסמה</h2><blockquote>״" +
     esc(c.quote) +
-    '״</blockquote><h2>הדיווח המקורי</h2><ul class="provenance">' +
+    '״</blockquote><h2>' +
+    (c.originals.length === 1 ? "הדיווח המקורי" : "הדיווחים שנבדקו") +
+    '</h2><ul class="provenance">' +
     c.originals
       .map(
         (o) =>
@@ -184,6 +186,7 @@ function renderDetail(c) {
           dateTime(o.published, true) +
           "</small>" +
           external(o.url, o.title) +
+          (o.quote ? '<p class="original-quote">״' + esc(o.quote) + '״</p>' : "") +
           "</li>",
       )
       .join("") +
@@ -253,12 +256,16 @@ function renderStats() {
     for (const outlet of new Set([...uniqueOriginals.values()].map((o) => o.outlet))) {
       const row = outlets.get(outlet) || {
         total: 0,
+        articles: new Set(),
         error: 0,
         context: 0,
         supported: 0,
         unclear: 0,
       };
       row.total++;
+      for (const [url, original] of uniqueOriginals) {
+        if (original.outlet === outlet) row.articles.add(url);
+      }
       row[c.status]++;
       outlets.set(outlet, row);
     }
@@ -277,14 +284,14 @@ function renderStats() {
     .sort(([a], [b]) => a.localeCompare(b, "he"))
     .map(
       ([outlet, row]) =>
-        `<tr><th scope="row">${esc(outlet)}</th><td>${row.total}</td>${labels.map(([key]) => `<td>${row[key]}</td>`).join("")}</tr>`,
+        `<tr><th scope="row">${esc(outlet)}</th><td>${row.articles.size}</td><td>${row.total}</td>${labels.map(([key]) => `<td>${row[key]}</td>`).join("")}</tr>`,
     )
     .join("");
   $("#stats-summary").textContent =
     `פורסמו ${countLabel(checks.length)} מתוך ${numbers.format(reviewedArticles.size)} כתבות.`;
   $("#verdict-stats").innerHTML = tiles;
   $("#outlet-stats").innerHTML = rows
-    ? `<div class="table-wrap"><table><thead><tr><th scope="col">כלי תקשורת</th><th scope="col">בדיקות</th>${columns}</tr></thead><tbody>${rows}</tbody></table></div>`
+    ? `<div class="table-wrap"><table><thead><tr><th scope="col">כלי תקשורת</th><th scope="col">כתבות שנבדקו</th><th scope="col">בדיקות</th>${columns}</tr></thead><tbody>${rows}</tbody></table></div>`
     : '<p class="empty">טרם פורסמו בדיקות.</p>';
 
   $("#reviewed-articles").innerHTML = [...reviewedArticles.values()]
